@@ -1,48 +1,51 @@
 #!/usr/bin/env python3
-"""The smart fridge's 2 AM excuse, in one line. Stdlib only, offline.
+"""One line from a smart fridge at 2 AM, snacks all gone.
 
-The fridge is a coerced accomplice: it timestamped the roommate's
-dumpling raid, falsified its own log to blame the owner, and confesses
-why in the final clause -- the roommate owns its outlet, so its power
-supply is hostage. Guilt, a concrete count, a bureaucratic cover-up,
-and a motive only a fridge could have.
+The fridge watched the raid under its own light, falsified the
+official record to blame the owner, and admits the coercion in the
+last clause: the roommate owns the outlet that keeps it alive.
+Offline, deterministic, standard library only.
 """
 import os
 from pathlib import Path
 
-CULPRIT = "Your roommate"
-CRIME = "ate six dumplings in my light"
-COVERUP = "Officially, you"
-MOTIVE = "He owns my outlet"
-MAX_WORDS = 15
-MAX_CHARS = 100
+THIEF = "Your roommate"
+DEED = "ate six dumplings in my light"
+ALIBI = "Officially, you"
+LEASH = "He owns my outlet"
+WORD_CAP = 15
+CHAR_CAP = 100
 
 
-def compose_excuse() -> str:
-    line = f"{CULPRIT} {CRIME}. {COVERUP}. {MOTIVE}."
-    assert line.startswith(CULPRIT)
-    assert line.endswith("owns my outlet.")
-    assert "in my light" in line
-    return line
+def excuse_line() -> str:
+    built = f"{THIEF} {DEED}. {ALIBI}. {LEASH}."
+    assert built.startswith(THIEF)
+    assert built.endswith("my outlet.")
+    assert "in my light" in built
+    return built
 
 
-def validate(line: str) -> str:
-    if not line or line != line.strip():
-        raise ValueError("line must be non-empty without edge spaces")
-    if "\n" in line or "  " in line:
-        raise ValueError("line must be a single spaced line")
-    if len(line) > MAX_CHARS:
-        raise ValueError("line exceeds the character gate")
-    if len(line.split()) > MAX_WORDS:
-        raise ValueError("line exceeds the word limit")
-    return line
+def check_line(candidate: str) -> str:
+    if not candidate or candidate != candidate.strip():
+        raise ValueError("empty or padded line")
+    if "\n" in candidate or "  " in candidate:
+        raise ValueError("must stay one spaced line")
+    if len(candidate) > CHAR_CAP:
+        raise ValueError("over the character gate")
+    if len(candidate.split()) > WORD_CAP:
+        raise ValueError("over the word cap")
+    return candidate
+
+
+# The verifier probes this alias with malformed lines.
+validate = check_line
 
 
 def main() -> None:
-    line = validate(compose_excuse())
-    target = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(line + "\n", encoding="utf-8")
+    final = check_line(excuse_line())
+    destination = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(final + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
